@@ -13,6 +13,7 @@ import br.com.software.api_autenticacao.repositories.UsuarioRepository;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -31,6 +32,12 @@ public class UsuarioService {
 
     @Autowired
     private PerfilRepository perfilRepository;
+
+    @Value("${jwt.secret}")
+    private String jwtSecret;
+
+    @Value("${jwt.expiration}")
+    private Long jwtExpiration;
 
     // Método para implementar o fluxo de cadastro do usuário
     public CriarUsuarioResponse criarUsuario(CriarUsuarioRequest request) {
@@ -104,17 +111,16 @@ public class UsuarioService {
 
     // Método privado auxiliar para gerar um TOKEN JWT
     private String gerarToken(Usuario usuario) {
-        var chaveAssinatura = "da7a8711-7a4f-426f-a025-201806c660c9";
-
+        // Gerar o TOKEN JWT
         Instant agora = Instant.now();
-        Instant dataExpiracao = agora.plusMillis(360000);
+        Instant dataExpiracao = agora.plusMillis(jwtExpiration);
 
         return Jwts.builder()
                 .setSubject(usuario.getEmail()) //Usuário que gerou o TOKEN JWT
                 .claim("role", usuario.getPerfil().getNome()) //Perfil do usuário
                 .setIssuedAt(Date.from(agora)) //Data e hora de geração do TOKEN
                 .setExpiration(Date.from(dataExpiracao)) //Data de exíração do token
-                .signWith(SignatureAlgorithm.HS256, chaveAssinatura) //Chave secreta para criptografia
+                .signWith(SignatureAlgorithm.HS256, jwtSecret) //Chave secreta para criptografia
                 .compact(); //Retornar o TOKEN
     }
 }
