@@ -18,3 +18,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+cors:
+  enable: http://localhost:4200
+
+jwt:
+  secret: da7a8711-7a4f-426f-a025-201806c660c9
+  expiration: 3600000
